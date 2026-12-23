@@ -13,40 +13,39 @@ from data import CHECKINS, GOALS, RAW_LOG, TODAY
 # -------- Level 1 --------
 # How many different days have a check in for this resolution.
 def days_done(checkins, resolution):
-    def days_done(checkins, resolutions):
-        days = set()
-        for checkin in checkins:
-            if checkin["resolution"] == resolution:
-                days.add(checkin["day"])
-        return len(days)
+    days = set()
+    for checkin in checkins:
+        if checkin[1] == resolution:
+            days.add(checkin[0])
+    return len(days)
 
 
 # -------- Level 2 --------
 # (longest, current) streak of days in a row. A missed day breaks it.
 def daily_streaks(checkins, resolution, today):
-    def daily_streaks(checkins, resolution, today):
-        days = set()
-        for checkin in checkins():
-            if checkin["resolution"] == resolution:
-                days.add(checkin["day"])
-        longest = 0
-        streak = 0
-        previous = None
-        for day in sorted(Days:
-            if day > today:
-                break
-            if previous is not None and day == previous + 1:
-                streak += 1
-            else:
-                streak = 1
-            longest = max(longest, streak)
-            previous = day
-        current = 0
-        day = today
-        while day in days:
-            current += 1
-            day -= 1
-        return (longest, current)
+    days = set()
+    today = date.fromisoformat(today)
+    for day, res in checkins:
+        if res == resolution:
+            days.add(date.fromisoformat(day))
+    longest = 0
+    streak = 0
+    previous = None
+    for day in sorted(days):
+        if day > today:
+            break
+        if previous is not None and day == previous + timedelta(days=1):
+            streak += 1
+        else:
+            streak = 1
+        longest = max(longest, streak)
+        previous = day
+    current = 0
+    day = today
+    while day in days:
+        current += 1
+        day -= timedelta(days=1)
+    return (longest, current)
 
 
 # -------- Level 3 --------
@@ -75,3 +74,4 @@ def report(lines, goals, today):
 if __name__ == "__main__":
     # Try your functions here.
     print(days_done(CHECKINS, "read"))
+    print(daily_streaks(CHECKINS, "read", TODAY))
