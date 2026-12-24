@@ -51,12 +51,35 @@ def daily_streaks(checkins, resolution, today):
 # -------- Level 3 --------
 # Same as Level 2, with one freeze per calendar month.
 def freeze_streaks(checkins, resolution, today):
-    return None
+    days = set()
+    today = date.fromisoformat(today)
+    for checkin in checkins:
+        if checkin[1] == resolution:
+            day = date.fromisoformat(checkin[0])
+            if day <= today:
+                days.add(day)
+    if not days:
+        return (0, 0)
+    longest = 0
+    streak = 0
+    frozen_months = set()
+    day = min(days)
+    while day <= today:
+        month = (day.year, day.month)
+        if day in days:
+            streak += 1
+        elif streak > 0 and month in frozen_months:
+            frozen_months.add(month)
+        else:
+            streak = 0
+        longest = max(longest, streak)
+        day += timedelta(days = 1)
+    return (longest, streak)
 
 
 # -------- Level 4 --------
 # (longest, current) streak of weeks in a row that met the goal.
-def weekly_streaks(checkins, resolution, per_week, today):
+def weekly_streaks(choeckins, resolution, per_week, today):
     return None
 
 
@@ -75,3 +98,4 @@ if __name__ == "__main__":
     # Try your functions here.
     print(days_done(CHECKINS, "read"))
     print(daily_streaks(CHECKINS, "read", TODAY))
+    print(freeze_streaks(CHECKINS, "read", TODAY))
